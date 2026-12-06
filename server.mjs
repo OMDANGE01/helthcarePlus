@@ -949,6 +949,60 @@ async function handleChat(request, response) {
     }
 }
 
+async function translateViaFallback(texts, language) {
+    const results = new Array(texts.length);
+    const uncachedIndices = [];
+
+    for (let i = 0; i < texts.length; i++) {
+        const text = texts[i].trim();
+        const cacheKey = `${language}:${text}`;
+        if (translationCache.has(cacheKey)) {
+            results[i] = translationCache.get(cacheKey);
+        } else {
+            uncachedIndices.push(i);
+        }
+    }
+
+    const concurrency = 6;
+    for (let start = 0; start < uncachedIndices.length; start += concurrency) {
+        const slice = uncachedIndices.slice(start, start + concurrency);
+        await Promise.all(
+            slice.map(async (idx) => {
+                const original = texts[idx].trim();
+                const cacheKey = `${language}:${original}`;
+                if (original.length > 480) {
+                    results[idx] = original;
+                    return;
+                }
+                try {
+                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+                        original
+                    )}&langpair=en|${encodeURIComponent(language)}`;
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const translated = data?.responseData?.translatedText;
+                        if (
+                            typeof translated === "string" &&
+                            translated.trim() &&
+                            !translated.includes("MYMEMORY WARNING")
+                        ) {
+                            translationCache.set(cacheKey, translated.trim());
+                            results[idx] = translated.trim();
+                            return;
+                        }
+                    }
+                } catch {
+                    // Fallback to original on network error
+                }
+                results[idx] = original;
+            })
+        );
+    }
+
+    return results;
+}
+
 async function handleTranslate(request, response) {
     let body;
     try {
@@ -970,8 +1024,12 @@ async function handleTranslate(request, response) {
         texts.reduce((total, text) => total + text.length, 0) > 18_000
     ) {
         return sendJson(response, 400, {
-            error: "Send up to 80 short text items for English, Marathi, or Hindi.",
+            error: "Send up to 80 short text items for a supported language.",
         });
+    }
+
+    if (language === "en") {
+        return sendJson(response, 200, { translations: texts });
     }
 
     const instructions = [
@@ -1009,20 +1067,9 @@ async function handleTranslate(request, response) {
             throw new Error("invalid_translation_shape");
         }
         return sendJson(response, 200, { translations });
-    } catch (error) {
-        if (error.message === "ai_not_configured") {
-            return sendJson(response, 503, {
-                error: "Full-page translation requires the optional AI service configuration.",
-            });
-        }
-        if (error.message === "upstream_429") {
-            response.setHeader("Retry-After", "60");
-            return sendJson(response, 429, {
-                error: "The translation service is rate-limited. Wait for the AI provider quota to reset, then try again.",
-            });
-        }
-        console.error("Page translation failed:", error.message);
-        return sendJson(response, 502, { error: "The translation service is temporarily unavailable." });
+    } catch {
+        const fallbackTranslations = await translateViaFallback(texts, language);
+        return sendJson(response, 200, { translations: fallbackTranslations, mode: "fallback" });
     }
 }
 

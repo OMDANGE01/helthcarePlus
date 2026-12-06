@@ -47,6 +47,83 @@ img, iframe {
   display: block;
 }
 
+/* ================= UNIVERSAL MULTI-LANGUAGE BAR ================= */
+.hc-universal-lang-bar {
+  background: linear-gradient(90deg, #0b5e60, #0d7d80);
+  color: #ffffff;
+  padding: 7px 4%;
+  font-size: 12.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.hc-lang-bar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.hc-lang-bar-title {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.hc-lang-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hc-lang-pill {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hc-lang-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.hc-lang-pill.active {
+  background: #ffffff;
+  color: #0b5e60;
+  border-color: #ffffff;
+}
+
+.hc-lang-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hc-tool-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.hc-tool-btn.speaking {
+  background: #fde047;
+  color: #123b4a;
+  border-color: #fde047;
+}
+
 /* ================= NAVBAR ================= */
 .navbar {
   position: sticky;
