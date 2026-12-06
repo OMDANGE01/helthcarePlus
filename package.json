@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "PORT=3000 node server.mjs",
     "start": "node server.mjs",
-    "build": "node --check server.mjs && node --check api/index.mjs && node --check js/script.js && node --check js/project-interactions.js && node --check js/admin.js && node --check js/i18n.js && node --check js/media-content.js",
+    "build": "node --check server.mjs && node --check api/index.mjs && node --check js/script.js && node --check js/project-interactions.js && node --check js/admin.js && node --check js/i18n.js && node --check js/media-content.js && node build.mjs",
     "preview": "node server.mjs",
     "clean": "rm -rf dist",
     "lint": "node --check server.mjs && node --check api/index.mjs && node --check js/script.js && node --check js/project-interactions.js && node --check js/admin.js && node --check js/i18n.js && node --check js/media-content.js"
