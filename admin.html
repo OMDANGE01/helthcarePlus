@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Content & Community Admin | HealthCare+</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page">
+    <header class="admin-header">
+        <a class="logo" href="index.html"><span class="logo-icon" aria-hidden="true">✚</span><span>HealthCare<span class="logo-plus">+</span></span></a>
+        <a class="admin-back-link" href="index.html">← View website</a>
+    </header>
+    <main class="admin-shell">
+        <section class="admin-login-card" id="adminLoginPanel">
+            <p class="admin-eyebrow">PRIVATE CONTENT &amp; COMMUNITY MANAGER</p>
+            <h1 id="adminAuthHeading">Welcome back.</h1>
+            <p id="adminAuthDesc">Sign in to manage learning videos, community medical camps, and doctor verification requests.</p>
+
+            <!-- First-run claim form (shown only when ADMIN_PASSWORD is unset and no admin hash is claimed yet) -->
+            <form id="adminBootstrapForm" hidden>
+                <label for="bootstrapPassword">Create initial admin password (min 6 characters)</label>
+                <input id="bootstrapPassword" name="password" type="password" minlength="6" autocomplete="new-password" required>
+                <button class="admin-primary-button" type="submit">Claim Admin Access</button>
+                <p class="admin-help-note">This one-time setup hashes and saves your admin password on the server. Configuring <code>ADMIN_PASSWORD</code> in environment secrets always overrides this password.</p>
+            </form>
+
+            <!-- Standard sign-in form -->
+            <form id="adminLoginForm">
+                <label for="adminPassword">Admin password</label>
+                <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+                <button class="admin-primary-button" type="submit">Sign in</button>
+            </form>
+            <p class="admin-message" id="adminLoginMessage" role="status"></p>
+        </section>
+
+        <section class="admin-editor" id="adminEditor" hidden>
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">HEALTHCARE+ ADMINISTRATION</p>
+                    <h1>Manage Lessons, Camps &amp; Doctors</h1>
+                    <p>Update learning videos, publish medical camps, and verify registered doctors.</p>
+                </div>
+                <button class="admin-quiet-button" id="adminLogout" type="button">Sign out</button>
+            </div>
+
+            <!-- 1. LEARNING & HYGIENE CONTENT EDITOR -->
+            <div class="admin-editor-grid">
+                <aside class="admin-select-panel">
+                    <p class="admin-field-kicker">1 · LESSON &amp; VIDEO EDITOR</p>
+                    <label for="adminCollection">Page</label>
+                    <select id="adminCollection"><option value="learning">Learning Centre</option><option value="hygiene">Hygiene</option></select>
+                    <label for="adminItem">Topic</label>
+                    <select id="adminItem"></select>
+                    <p>Choose a topic to edit its text, steps, source and videos.</p>
+                    <div class="admin-save-card">
+                        <button class="admin-primary-button" id="adminSave" type="button">Save lesson changes</button>
+                        <p id="adminSaveMessage" class="admin-message" role="status"></p>
+                    </div>
+                </aside>
+                <form class="admin-fields" id="adminContentForm">
+                    <section class="admin-field-group">
+                        <p class="admin-field-kicker">LESSON CONTENT</p>
+                        <label for="editTitle">Topic title</label><input id="editTitle" maxlength="160" required>
+                        <label for="editSummary">Short introduction</label><textarea id="editSummary" rows="2" maxlength="700"></textarea>
+                        <label for="editRelated">Related information beside the video</label><textarea id="editRelated" rows="3" maxlength="1800"></textarea>
+                        <label for="editSteps">Step-by-step guide <span>One step per line</span></label><textarea id="editSteps" rows="5" maxlength="3000"></textarea>
+                        <label for="editSource">Trusted source link</label><input id="editSource" type="url" placeholder="https://...">
+                    </section>
+                    <section class="admin-field-group">
+                        <p class="admin-field-kicker">VIDEO LINKS BY LANGUAGE</p>
+                        <label for="editVideoEn">English video URL</label><input id="editVideoEn" type="url" placeholder="YouTube video link">
+                        <label for="editVideoMr">Marathi video URL</label><input id="editVideoMr" type="url" placeholder="Marathi YouTube link">
+                        <label for="editVideoHi">Hindi video URL</label><input id="editVideoHi" type="url" placeholder="Hindi YouTube link">
+                        <p class="admin-help-note">Paste a public or unlisted YouTube link. Empty language fields fall back to the English video.</p>
+                    </section>
+                </form>
+            </div>
+
+            <!-- 2. MEDICAL CAMPS MANAGER -->
+            <section class="admin-section-block">
+                <div class="admin-block-header">
+                    <div>
+                        <p class="admin-field-kicker">2 · COMMUNITY MEDICAL CAMPS</p>
+                        <h2>Publish or Update Medical Camps</h2>
+                    </div>
+                </div>
+                <div class="admin-editor-grid">
+                    <form class="admin-field-group" id="adminCampForm">
+                        <label for="campTitleInput">Camp Title</label>
+                        <input id="campTitleInput" maxlength="140" placeholder="e.g., Rural Eye & Dental Screening Camp" required>
+                        <label for="campCategoryInput">Category</label>
+                        <select id="campCategoryInput">
+                            <option value="general">General check-up</option>
+                            <option value="women">Women's health</option>
+                            <option value="child">Child health</option>
+                        </select>
+                        <label for="campDateInput">Date</label>
+                        <input id="campDateInput" maxlength="80" placeholder="e.g., 15 December 2026" required>
+                        <label for="campLocationInput">Location</label>
+                        <input id="campLocationInput" maxlength="140" placeholder="e.g., Primary Health Centre, Ward 4" required>
+                        <label for="campDescInput">Description</label>
+                        <textarea id="campDescInput" rows="3" maxlength="500" placeholder="Describe screening and consultation services provided..." required></textarea>
+                        <button class="admin-primary-button" type="submit">+ Add / Update Camp</button>
+                        <p class="admin-message" id="adminCampMessage" role="status"></p>
+                    </form>
+                    <div class="admin-field-group">
+                        <p class="admin-field-kicker">ACTIVE CAMPS &amp; REGISTRATIONS</p>
+                        <div id="adminCampsList" class="admin-list-stack"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. DOCTOR VERIFICATION QUEUE -->
+            <section class="admin-section-block">
+                <div class="admin-block-header">
+                    <div>
+                        <p class="admin-field-kicker">3 · DOCTOR VERIFICATION QUEUE</p>
+                        <h2>Review Registered Doctors</h2>
+                    </div>
+                </div>
+                <div class="admin-field-group">
+                    <div id="adminDoctorsList" class="admin-list-stack"></div>
+                </div>
+            </section>
+        </section>
+    </main>
+    <script src="js/admin.js"></script>
+</body>
+</html>
